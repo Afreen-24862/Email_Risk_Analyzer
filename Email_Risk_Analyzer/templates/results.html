@@ -1,0 +1,179 @@
+{% extends "layout.html" %}
+{% block title %}Analysis Results{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+      <div>
+        <span class="badge-pill"><i class="bi bi-clipboard2-pulse me-1"></i>Report {{ result.report_id }}</span>
+        <h1 class="page-title mb-1">Analysis Results</h1>
+        <p class="page-subtitle mb-0">Generated {{ result.timestamp | fmt_ts }}</p>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('export_pdf', report_id=result.report_id) }}" class="btn btn-outline-glass"><i class="bi bi-file-earmark-pdf me-2"></i>Download PDF</a>
+        <a href="{{ url_for('analyzer_page') }}" class="btn btn-cta"><i class="bi bi-arrow-repeat me-2"></i>Analyze Another</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container pb-5">
+
+  <!-- ======================= TOP SUMMARY ROW ======================= -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-4">
+      <div class="glass-card p-4 h-100 text-center d-flex flex-column justify-content-center">
+        <div class="mb-2 text-muted small text-uppercase" style="letter-spacing:1px;">Overall Verdict</div>
+        {% if result.verdict == 'Safe' %}
+          <span class="badge-risk badge-risk-safe badge-risk-lg mx-auto"><i class="bi bi-shield-check me-2"></i>SAFE</span>
+        {% elif result.verdict == 'Suspicious' %}
+          <span class="badge-risk badge-risk-suspicious badge-risk-lg mx-auto"><i class="bi bi-shield-exclamation me-2"></i>SUSPICIOUS</span>
+        {% else %}
+          <span class="badge-risk badge-risk-high badge-risk-lg mx-auto"><i class="bi bi-shield-x me-2"></i>HIGH RISK</span>
+        {% endif %}
+        <div class="mt-3 text-muted small">Confidence: <strong class="text-white">{{ result.confidence }}%</strong></div>
+        <div class="progress mock-progress mt-2">
+          <div class="progress-bar bg-info" style="width: {{ result.confidence }}%;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="glass-card p-3 h-100">
+        <div class="chart-title"><i class="bi bi-speedometer2 me-1"></i>Risk Score Gauge</div>
+        <div id="gaugeChart"></div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="glass-card p-4 h-100">
+        <div class="text-muted small text-uppercase mb-3" style="letter-spacing:1px;">Email Metadata</div>
+        <div class="meta-row"><i class="bi bi-envelope"></i><span class="text-truncate">{{ result.subject }}</span></div>
+        <div class="meta-row"><i class="bi bi-person"></i><span class="text-truncate">{{ result.sender }}</span></div>
+        <div class="meta-row"><i class="bi bi-link-45deg"></i><span>{{ result.link_count }} link(s) detected</span></div>
+        <div class="meta-row"><i class="bi bi-exclamation-diamond"></i><span>{{ result.threat_count }} threat indicator(s)</span></div>
+        <div class="meta-row"><i class="bi bi-fonts"></i><span>{{ result.word_count }} words / {{ result.char_count }} characters</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= CHARTS ROW ======================= -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="glass-card p-3 h-100">
+        <div class="chart-title"><i class="bi bi-pie-chart me-1"></i>Threat Severity Breakdown</div>
+        {% if result.findings %}
+          <div id="pieChart"></div>
+        {% else %}
+          <div class="empty-chart-msg"><i class="bi bi-check2-circle display-5 text-success"></i><p class="mt-2 mb-0">No threats detected in this email.</p></div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="glass-card p-3 h-100">
+        <div class="chart-title"><i class="bi bi-bar-chart-steps me-1"></i>Risk Points by Category</div>
+        {% if result.findings %}
+          <div id="barChart"></div>
+        {% else %}
+          <div class="empty-chart-msg"><i class="bi bi-check2-circle display-5 text-success"></i><p class="mt-2 mb-0">Nothing to chart — clean email.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- ======================= DETECTED THREATS ======================= -->
+    <div class="col-lg-7">
+      <div class="glass-card p-4 mb-4">
+        <div class="chart-title mb-3"><i class="bi bi-bug me-1"></i>Detected Threats ({{ result.findings|length }})</div>
+        {% if result.findings %}
+          {% for f in result.findings %}
+          <div class="threat-item severity-{{ f.severity }}">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+              <h6 class="mb-1"><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ f.category }}</h6>
+              <div class="d-flex gap-2 align-items-center">
+                <span class="severity-chip severity-chip-{{ f.severity }}">{{ f.severity }}</span>
+                <span class="points-chip">+{{ f.points }} pts</span>
+              </div>
+            </div>
+            <p class="text-muted small mb-2">{{ f.description }}</p>
+            {% if f.evidence %}
+            <div class="evidence-row">
+              {% for e in f.evidence %}
+              <span class="evidence-chip">"{{ e }}"</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center py-4">
+            <i class="bi bi-patch-check display-4 text-success"></i>
+            <p class="mt-3 text-muted">No suspicious indicators were found in this email.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if result.links %}
+      <div class="glass-card p-4 mb-4">
+        <div class="chart-title mb-3"><i class="bi bi-link-45deg me-1"></i>Links Found in Email</div>
+        {% for link in result.links %}
+        <div class="link-row {{ 'link-flagged' if link.is_shortened else '' }}">
+          <i class="bi bi-{{ 'exclamation-octagon-fill text-danger' if link.is_shortened else 'link' }}"></i>
+          <span class="link-url text-truncate">{{ link.url }}</span>
+          {% if link.is_shortened %}<span class="severity-chip severity-chip-high">shortened</span>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- ======================= RECOMMENDATIONS / HIGHLIGHTS ======================= -->
+    <div class="col-lg-5">
+      <div class="glass-card p-4 mb-4">
+        <div class="chart-title mb-3"><i class="bi bi-lightbulb me-1"></i>Recommendations</div>
+        <ul class="recommendation-list">
+          {% for rec in result.recommendations %}
+          <li><i class="bi bi-check-circle-fill"></i><span>{{ rec }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      {% if result.highlighted_terms %}
+      <div class="glass-card p-4 mb-4">
+        <div class="chart-title mb-3"><i class="bi bi-highlighter me-1"></i>Highlighted Suspicious Terms</div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for term in result.highlighted_terms %}
+          <span class="highlight-chip">{{ term }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="glass-card p-4 mb-4">
+        <div class="chart-title mb-3"><i class="bi bi-cloud me-1"></i>Word Cloud</div>
+        <img src="{{ url_for('wordcloud_image', report_id=result.report_id) }}" alt="Word cloud of email content" class="img-fluid rounded" style="width:100%;">
+      </div>
+
+      <div class="glass-card p-4">
+        <div class="chart-title mb-3"><i class="bi bi-file-text me-1"></i>Content Preview</div>
+        <p class="text-muted small mb-0 email-preview">{{ result.raw_text_preview }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const gaugeData = {{ gauge_json | safe }};
+  Plotly.newPlot('gaugeChart', gaugeData.data, gaugeData.layout, {displayModeBar:false, responsive:true});
+
+  {% if result.findings %}
+  const pieData = {{ pie_json | safe }};
+  Plotly.newPlot('pieChart', pieData.data, pieData.layout, {displayModeBar:false, responsive:true});
+
+  const barData = {{ bar_json | safe }};
+  Plotly.newPlot('barChart', barData.data, barData.layout, {displayModeBar:false, responsive:true});
+  {% endif %}
+</script>
+{% endblock %}

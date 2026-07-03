@@ -1,0 +1,121 @@
+{% extends "layout.html" %}
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container d-flex justify-content-between align-items-start flex-wrap gap-3">
+    <div>
+      <span class="badge-pill"><i class="bi bi-clipboard-data me-1"></i>Analysis History</span>
+      <h1 class="page-title mb-1">Reports</h1>
+      <p class="page-subtitle mb-0">Browse, search, and export every email you've analyzed.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('export_csv') }}" class="btn btn-outline-glass"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Export CSV</a>
+      <button id="clearAllBtn" class="btn btn-outline-danger-glass"><i class="bi bi-trash3 me-2"></i>Clear All</button>
+    </div>
+  </div>
+</section>
+
+<section class="container pb-5">
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card stat-card-sm"><div class="stat-number-sm">{{ stats.total }}</div><div class="stat-label">Total Reports</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card stat-card-sm"><div class="stat-number-sm text-success">{{ stats.safe }}</div><div class="stat-label">Safe</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card stat-card-sm"><div class="stat-number-sm text-warning">{{ stats.suspicious }}</div><div class="stat-label">Suspicious</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card stat-card-sm"><div class="stat-number-sm text-danger">{{ stats.high_risk }}</div><div class="stat-label">High Risk</div></div>
+    </div>
+  </div>
+
+  {% if timeline_json %}
+  <div class="glass-card p-3 mb-4">
+    <div class="chart-title"><i class="bi bi-graph-up me-1"></i>Risk Score Timeline</div>
+    <div id="timelineChart"></div>
+  </div>
+  {% endif %}
+
+  <!-- Search / filter -->
+  <div class="glass-card p-3 mb-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-6">
+        <div class="input-group">
+          <span class="input-group-text bg-transparent border-0"><i class="bi bi-search"></i></span>
+          <input type="text" id="searchInput" class="form-control app-search-input" placeholder="Search by subject, sender, or content...">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select id="verdictFilter" class="form-select app-search-input">
+          <option value="all">All Verdicts</option>
+          <option value="Safe">Safe</option>
+          <option value="Suspicious">Suspicious</option>
+          <option value="High Risk">High Risk</option>
+        </select>
+      </div>
+      <div class="col-md-3 text-md-end text-muted small" id="resultsCount">{{ records|length }} report(s)</div>
+    </div>
+  </div>
+
+  <!-- Reports table -->
+  <div class="glass-card p-2">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 app-table" id="reportsTable">
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Sender</th>
+            <th>Score</th>
+            <th>Verdict</th>
+            <th>Threats</th>
+            <th>Date</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="reportsTableBody">
+          {% for r in records %}
+          <tr data-report-id="{{ r.id }}">
+            <td class="text-truncate" style="max-width: 220px;">{{ r.subject or '(No subject)' }}</td>
+            <td class="text-muted small text-truncate" style="max-width: 160px;">{{ r.sender or '—' }}</td>
+            <td><strong>{{ r.score }}</strong>/100</td>
+            <td>
+              {% if r.verdict == 'Safe' %}<span class="badge-risk badge-risk-safe">SAFE</span>
+              {% elif r.verdict == 'Suspicious' %}<span class="badge-risk badge-risk-suspicious">SUSPICIOUS</span>
+              {% else %}<span class="badge-risk badge-risk-high">HIGH RISK</span>{% endif %}
+            </td>
+            <td>{{ r.threat_count }}</td>
+            <td class="text-muted small">{{ r.timestamp | fmt_ts }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('results_page', report_id=r.id) }}" class="btn btn-sm btn-outline-glass" title="View"><i class="bi bi-eye"></i></a>
+              <a href="{{ url_for('export_pdf', report_id=r.id) }}" class="btn btn-sm btn-outline-glass" title="Download PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+              <button class="btn btn-sm btn-outline-danger-glass delete-report-btn" data-report-id="{{ r.id }}" title="Delete"><i class="bi bi-trash3"></i></button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if not records %}
+    <div class="text-center py-5">
+      <i class="bi bi-inbox display-4 text-muted"></i>
+      <p class="mt-3 mb-3 text-muted">No reports yet.</p>
+      <a href="{{ url_for('analyzer_page') }}" class="btn btn-cta">Analyze Your First Email</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if timeline_json %}
+<script>
+  const timelineData = {{ timeline_json | safe }};
+  Plotly.newPlot('timelineChart', timelineData.data, timelineData.layout, {displayModeBar:false, responsive:true});
+</script>
+{% endif %}
+{% endblock %}

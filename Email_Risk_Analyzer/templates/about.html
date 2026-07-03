@@ -1,0 +1,115 @@
+{% extends "layout.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container text-center">
+    <span class="badge-pill"><i class="bi bi-info-circle me-1"></i>About the Project</span>
+    <h1 class="page-title">Email Risk Analyzer</h1>
+    <p class="page-subtitle">A rule-based cybersecurity tool built to teach and demonstrate phishing detection.</p>
+  </div>
+</section>
+
+<section class="container pb-5">
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="glass-card p-4 p-md-5 h-100">
+        <h4 class="mb-3"><i class="bi bi-bullseye me-2"></i>Project Overview</h4>
+        <p class="text-muted">
+          Email Risk Analyzer is a full-stack web application that inspects raw email content —
+          headers, subject lines, and body text — and produces a transparent, explainable risk
+          score between 0 and 100. Rather than relying on a black-box machine learning model,
+          the app uses a curated rule-based detection engine covering more than two dozen
+          real-world phishing and social-engineering patterns, so every verdict comes with a
+          clear, human-readable explanation of exactly what was found and why it matters.
+        </p>
+        <p class="text-muted mb-0">
+          The project was built to demonstrate practical cybersecurity engineering skills —
+          threat modeling, heuristic detection design, secure input handling, and building a
+          polished, data-driven web interface around a security analysis engine.
+        </p>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="glass-card p-4 h-100">
+        <h5 class="mb-3"><i class="bi bi-person-circle me-2"></i>Developer</h5>
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="dev-avatar"><i class="bi bi-code-slash"></i></div>
+          <div>
+            <div class="fw-semibold">Security &amp; Full-Stack Engineering</div>
+            <div class="text-muted small">Python · Flask · Cybersecurity</div>
+          </div>
+        </div>
+        <p class="text-muted small mb-3">
+          Built as a hands-on demonstration of applying secure software engineering practices
+          to a real cybersecurity problem: helping people recognize phishing before they fall
+          for it.
+        </p>
+        <div class="d-flex gap-2">
+          <a href="#" class="social-icon"><i class="bi bi-github"></i></a>
+          <a href="#" class="social-icon"><i class="bi bi-linkedin"></i></a>
+          <a href="#" class="social-icon"><i class="bi bi-envelope"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="glass-card p-4 p-md-5 mb-4">
+    <h4 class="mb-4"><i class="bi bi-stars me-2"></i>Key Features</h4>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="about-feature"><i class="bi bi-search-heart"></i><h6>25+ Threat Detectors</h6><p>Urgency, credential theft, CEO fraud, financial scams, and more.</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="about-feature"><i class="bi bi-speedometer2"></i><h6>Explainable Scoring</h6><p>0–100 risk score with a full breakdown of every contributing signal.</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="about-feature"><i class="bi bi-bar-chart-line"></i><h6>Interactive Dashboards</h6><p>Plotly-powered gauges, pie charts, bar charts, and timelines.</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="about-feature"><i class="bi bi-download"></i><h6>Report Exports</h6><p>Download full history as CSV or a single report as PDF.</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="about-feature"><i class="bi bi-moon-stars"></i><h6>Dark / Light Mode</h6><p>A polished, responsive UI that adapts to your preference.</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="about-feature"><i class="bi bi-hdd-stack"></i><h6>Persistent History</h6><p>SQLite-backed storage keeps every analysis searchable.</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="about-feature"><i class="bi bi-shield-lock"></i><h6>Privacy-First</h6><p>All analysis happens locally — no email content ever leaves your machine.</p></div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="about-feature"><i class="bi bi-code-square"></i><h6>Clean, Tested Code</h6><p>PEP8, type hints, docstrings, logging, and a full pytest suite.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tech stack -->
+  <div class="glass-card p-4 p-md-5 mb-4">
+    <h4 class="mb-4"><i class="bi bi-stack me-2"></i>Technology Stack</h4>
+    <div class="row g-3">
+      <div class="col-6 col-md-3"><div class="tech-stack-card"><i class="bi bi-filetype-py"></i><span>Python 3.12</span></div></div>
+      <div class="col-6 col-md-3"><div class="tech-stack-card"><i class="bi bi-flask"></i><span>Flask</span></div></div>
+      <div class="col-6 col-md-3"><div class="tech-stack-card"><i class="bi bi-bootstrap"></i><span>Bootstrap 5</span></div></div>
+      <div class="col-6 col-md-3"><div class="tech-stack-card"><i class="bi bi-filetype-js"></i><span>JavaScript</span></div></div>
+      <div class="col-6 col-md-3"><div class="tech-stack-card"><i class="bi bi-graph-up"></i><span>Plotly</span></div></div>
+      <div class="col-6 col-md-3"><div class="tech-stack-card"><i class="bi bi-table"></i><span>Pandas</span></div></div>
+      <div class="col-6 col-md-3"><div class="tech-stack-card"><i class="bi bi-globe"></i><span>BeautifulSoup4</span></div></div>
+      <div class="col-6 col-md-3"><div class="tech-stack-card"><i class="bi bi-database"></i><span>SQLite</span></div></div>
+    </div>
+  </div>
+
+  <!-- Disclaimer -->
+  <div class="glass-card p-4 border-warning-subtle">
+    <h5 class="mb-2"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Educational Use Disclaimer</h5>
+    <p class="text-muted small mb-0">
+      Email Risk Analyzer is a heuristic, rule-based educational tool and is not a substitute
+      for enterprise-grade email security software. Always verify suspicious emails through
+      your organization's official IT/security channels before taking action.
+    </p>
+  </div>
+
+</section>
+{% endblock %}

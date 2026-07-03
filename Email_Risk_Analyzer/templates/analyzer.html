@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+{% block title %}Email Analyzer{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container text-center">
+    <span class="badge-pill"><i class="bi bi-envelope-paper-heart me-1"></i>Email Analyzer</span>
+    <h1 class="page-title">Paste an email. Get instant threat intelligence.</h1>
+    <p class="page-subtitle">Copy the full email — headers, body, and links — and we'll break down every risk signal.</p>
+  </div>
+</section>
+
+<section class="container pb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="glass-card p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+          <label for="emailInput" class="form-label fw-semibold mb-0">
+            <i class="bi bi-envelope-open me-1"></i>Email Content
+          </label>
+          <span class="char-counter" id="charCounter">0 / 50,000 characters</span>
+        </div>
+
+        <textarea id="emailInput" class="form-control app-textarea" rows="14"
+          placeholder="From: alerts@your-bank-secure.com&#10;Subject: URGENT: Verify your account now&#10;&#10;Paste the full raw email content here, including the sender, subject line, and body..."
+          maxlength="50000"></textarea>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button id="analyzeBtn" class="btn btn-cta">
+            <span class="btn-label"><i class="bi bi-search me-2"></i>Analyze Email</span>
+            <span class="btn-spinner d-none">
+              <span class="spinner-border spinner-border-sm me-2" role="status"></span>Analyzing...
+            </span>
+          </button>
+          <button id="sampleBtn" class="btn btn-outline-glass">
+            <i class="bi bi-file-earmark-text me-2"></i>Load Sample Phishing Email
+          </button>
+          <button id="clearBtn" class="btn btn-outline-danger-glass">
+            <i class="bi bi-x-circle me-2"></i>Clear
+          </button>
+        </div>
+
+        <div id="analyzeError" class="alert alert-danger mt-3 d-none" role="alert"></div>
+
+        <div class="mini-tips mt-4">
+          <div class="mini-tip"><i class="bi bi-1-circle-fill"></i> Include the full sender address for accurate impersonation detection.</div>
+          <div class="mini-tip"><i class="bi bi-2-circle-fill"></i> Paste links as-is — don't remove or shorten them.</div>
+          <div class="mini-tip"><i class="bi bi-3-circle-fill"></i> Nothing is sent anywhere except this app's local analysis engine.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Full-screen loading overlay -->
+<div id="loadingOverlay" class="loading-overlay d-none">
+  <div class="loading-box">
+    <div class="scanning-shield">
+      <i class="bi bi-shield-lock-fill"></i>
+    </div>
+    <h5 class="mt-4 mb-1">Scanning email for threats...</h5>
+    <p class="text-muted small mb-0" id="loadingStep">Checking urgency &amp; pressure tactics</p>
+    <div class="progress loading-progress mt-3">
+      <div class="progress-bar" id="loadingProgressBar"></div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.SAMPLE_EMAIL = {{ sample_email | tojson }};
+</script>
+{% endblock %}
